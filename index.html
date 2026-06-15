@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title></title>
+
+  <!-- model-viewer web component -->
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #0d1b2a;
+      color: #e8f4f8;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      padding: 20px 24px 12px;
+      text-align: center;
+      border-bottom: 1px solid #1e3a4f;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #7dd4f0;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: #8aafc4;
+      margin-top: 4px;
+    }
+
+    .viewer-container {
+      width: 100%;
+      max-width: 860px;
+      padding: 24px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    model-viewer {
+      width: 100%;
+      height: 480px;
+      border-radius: 16px;
+      border: 1px solid #1e3a4f;
+      background: #0a1622;
+      --progress-bar-color: #7dd4f0;
+    }
+
+    /* Custom AR button */
+    .ar-button {
+      background: #7dd4f0;
+      color: #0d1b2a;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+
+    .ar-button:hover {
+      background: #a8e6f7;
+    }
+
+    /* AR scanning animation — shown only during AR session */
+    .ar-prompt {
+      position: absolute;
+      left: 50%;
+      bottom: 60px;
+      transform: translateX(-50%);
+      background: rgba(13, 27, 42, 0.85);
+      color: #7dd4f0;
+      padding: 10px 18px;
+      border-radius: 30px;
+      font-size: 0.82rem;
+      display: none;
+      pointer-events: none;
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+
+    model-viewer[ar-status="session-started"] .ar-prompt {
+      display: block;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .instructions {
+      width: 100%;
+      max-width: 860px;
+      padding: 0 16px 32px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .instruction-card {
+      background: #0f2236;
+      border: 1px solid #1e3a4f;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .instruction-card .icon {
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+    }
+
+    .instruction-card h3 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #7dd4f0;
+      margin-bottom: 4px;
+    }
+
+    .instruction-card p {
+      font-size: 0.78rem;
+      color: #8aafc4;
+      line-height: 1.5;
+    }
+
+    footer {
+      padding: 16px;
+      font-size: 0.75rem;
+      color: #4a7a96;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🌿 Poly World Viewer</h1>
+    <p>View your low-poly world in 3D — or place it in the real world with AR</p>
+  </header>
+
+  <div class="viewer-container">
+
+    <!--
+      ============================================================
+      INSTRUCTIONS:
+      1. Replace "your-model.glb" with the path to your exported
+         Blender GLB file.
+      2. If you have an iOS USDZ file, replace "your-model.usdz"
+         with its path. Otherwise, remove the ios-src attribute
+         and model-viewer will auto-generate one.
+      3. Adjust camera-orbit to set the default camera angle.
+      ============================================================
+    -->
+    <model-viewer
+      src="your-model.glb"
+      ios-src="your-model.usdz"
+      alt="A low-poly 3D world"
+      ar
+      ar-modes="webxr scene-viewer quick-look"
+      ar-scale="auto"
+      ar-placement="floor"
+      xr-environment
+      camera-controls
+      auto-rotate
+      auto-rotate-delay="3000"
+      rotation-per-second="20deg"
+      camera-orbit="45deg 70deg 5m"
+      shadow-intensity="1"
+      environment-image="neutral"
+      exposure="1"
+    >
+
+      <!-- Custom AR button (shows only on AR-capable devices) -->
+      <button class="ar-button" slot="ar-button">
+        📱 View in Your Space
+      </button>
+
+      <!-- Shown during AR scanning phase -->
+      <div class="ar-prompt" slot="ar-prompt">
+        Move your phone slowly to detect the floor…
+      </div>
+
+    </model-viewer>
+
+  </div>
+
+  <div class="instructions">
+    <div class="instruction-card">
+      <div class="icon">🖱️</div>
+      <h3>Rotate</h3>
+      <p>Click and drag (or one finger on mobile) to rotate the scene.</p>
+    </div>
+    <div class="instruction-card">
+      <div class="icon">🔍</div>
+      <h3>Zoom</h3>
+      <p>Scroll wheel on desktop, or pinch with two fingers on mobile.</p>
+    </div>
+    <div class="instruction-card">
+      <div class="icon">📱</div>
+      <h3>View in AR</h3>
+      <p>On Android or iOS, tap "View in Your Space" to place the world in your environment.</p>
+    </div>
+    <div class="instruction-card">
+      <div class="icon">⚠️</div>
+      <h3>Requirements</h3>
+      <p>AR needs Chrome on Android (ARCore) or Safari on iOS 12+. Must be served over HTTPS.</p>
+    </div>
+  </div>
+
+  <footer>
+    Powered by &lt;model-viewer&gt; · Serve this page over HTTPS for AR features to work
+  </footer>
+
+</body>
+</html>
